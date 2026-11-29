@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c590dfb0dc272424c862d5e2c1b60c31
+guid: 854d69463a29fc74a84cbd0f8b18f61f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5578612150155247483
-    second: Ovce_0
+      213: -1406471014965998465
+    second: Krava_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Ovce_0
+      name: Krava_0
       rect:
         serializedVersion: 2
-        x: 2
-        y: 4
-        width: 24
-        height: 18
+        x: 207
+        y: 136
+        width: 1969
+        height: 1437
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b7f7ead91363b6d40800000000000000
-      internalID: 5578612150155247483
+      spriteID: f7c811e40163b7ce0800000000000000
+      internalID: -1406471014965998465
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Ovce_0: 5578612150155247483
+      Krava_0: -1406471014965998465
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5884625360e9de749b7cfb9e066f97be
+guid: 76ac2c7f192ac194b8dd6426647a749d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7575741875621709215
-    second: Slepice_0
+      213: -2997826703269864819
+    second: Farmar_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,12 +46,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
-  alignment: 0
-  spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  alignment: 2
+  spritePivot: {x: 0.5, y: 1}
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -102,23 +102,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Slepice_0
+      name: Farmar_0
       rect:
         serializedVersion: 2
-        x: 5
-        y: 4
-        width: 18
+        x: 7
+        y: 7
+        width: 16
         height: 20
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f95cb7e0911722960800000000000000
-      internalID: 7575741875621709215
+      spriteID: d8a5b6d1f749566d0800000000000000
+      internalID: -2997826703269864819
       vertices: []
       indices: 
       edges: []
@@ -127,8 +127,8 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
-    internalID: 0
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
     vertices: []
     indices: 
     edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Slepice_0: 7575741875621709215
+      Farmar_0: -2997826703269864819
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
