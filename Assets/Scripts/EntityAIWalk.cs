@@ -10,7 +10,7 @@ public class EntityAIWalk : MonoBehaviour
     [SerializeField] private float minIdleTime = 1.0f;
     [SerializeField] private float maxIdleTime = 3.5f;
 
-    [Header("Hranice pohybu (volitelné)")]
+    [Header("Hranice pohybu")]
     [SerializeField] private bool usePatrolBounds = true;
     [SerializeField] private float patrolDistance = 3f;
 
