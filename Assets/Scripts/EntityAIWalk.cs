@@ -1,0 +1,160 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class EntityAIWalk : MonoBehaviour
+{
+    [Header("Pohyb a èasy")]
+    [SerializeField] private float walkSpeed = 1.5f;
+    [SerializeField] private float minWalkTime = 1.0f;
+    [SerializeField] private float maxWalkTime = 3.0f;
+    [SerializeField] private float minIdleTime = 1.0f;
+    [SerializeField] private float maxIdleTime = 3.5f;
+
+    [Header("Hranice pohybu (volitelné)")]
+    [SerializeField] private bool usePatrolBounds = true;
+    [SerializeField] private float patrolDistance = 3f;
+
+    [Header("Kontrola pøekážek / okraje")]
+    [SerializeField] private Transform wallCheck;
+    [SerializeField] private float checkDistance = 0.25f;
+    [SerializeField] private LayerMask obstacleLayer;
+
+    [Header("Vzhled a animátor")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Animator animator;
+    [SerializeField] private string speedParamName = "Speed";
+
+    private Rigidbody2D rb;
+    private float startX;
+    private int direction = 1;
+    private bool isWalking = false;
+    private float stateTimer = 0f;
+    private bool hasSpeedParam = false;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.freezeRotation = true;
+        startX = transform.position.x;
+
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        if (animator != null && !string.IsNullOrEmpty(speedParamName))
+        {
+            foreach (AnimatorControllerParameter param in animator.parameters)
+            {
+                if (param.name == speedParamName)
+                {
+                    hasSpeedParam = true;
+                    break;
+                }
+            }
+        }
+
+        ChooseNextState(initialRandom: true);
+    }
+
+    private void Update()
+    {
+        stateTimer -= Time.deltaTime;
+
+        if (stateTimer <= 0f)
+        {
+            ChooseNextState(initialRandom: false);
+        }
+
+        if (isWalking)
+        {
+            if (usePatrolBounds)
+            {
+                if (direction > 0 && transform.position.x >= startX + patrolDistance)
+                {
+                    direction = -1;
+                }
+                else if (direction < 0 && transform.position.x <= startX - patrolDistance)
+                {
+                    direction = 1;
+                }
+            }
+
+            if (wallCheck != null && obstacleLayer.value != 0)
+            {
+                Vector2 rayDir = direction > 0 ? Vector2.right : Vector2.left;
+                RaycastHit2D hit = Physics2D.Raycast(wallCheck.position, rayDir, checkDistance, obstacleLayer);
+                if (hit.collider != null)
+                {
+                    direction *= -1;
+                }
+            }
+
+            UpdateFacing();
+        }
+
+        if (hasSpeedParam)
+        {
+            float currentSpeed = isWalking ? Mathf.Abs(rb.linearVelocity.x) : 0f;
+            animator.SetFloat(speedParamName, currentSpeed);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        float vx = isWalking ? direction * walkSpeed : 0f;
+        rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
+    }
+
+    private void ChooseNextState(bool initialRandom)
+    {
+        isWalking = !isWalking;
+
+        if (isWalking)
+        {
+            stateTimer = Random.Range(minWalkTime, maxWalkTime);
+            if (!initialRandom || Random.value > 0.5f)
+            {
+                direction = Random.value > 0.5f ? 1 : -1;
+            }
+            UpdateFacing();
+        }
+        else
+        {
+            stateTimer = Random.Range(minIdleTime, maxIdleTime);
+        }
+    }
+
+    private void UpdateFacing()
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = direction < 0;
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        float centerX = Application.isPlaying ? startX : transform.position.x;
+
+        if (usePatrolBounds)
+        {
+            Gizmos.color = Color.cyan;
+            Vector3 left = new Vector3(centerX - patrolDistance, transform.position.y, transform.position.z);
+            Vector3 right = new Vector3(centerX + patrolDistance, transform.position.y, transform.position.z);
+            Gizmos.DrawLine(left, right);
+        }
+
+        if (wallCheck != null)
+        {
+            Gizmos.color = Color.red;
+            Vector3 rayDir = direction > 0 ? Vector3.right : Vector3.left;
+            Gizmos.DrawLine(wallCheck.position, wallCheck.position + rayDir * checkDistance);
+        }
+    }
+}
