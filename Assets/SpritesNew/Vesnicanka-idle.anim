@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Farmar-idle
+  m_Name: Vesnicanka-idle
   serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0
@@ -21,9 +21,9 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 21300000, guid: 76ac2c7f192ac194b8dd6426647a749d, type: 3}
+      value: {fileID: 21300000, guid: 79a496be72237b44cb5141d7cbc67045, type: 3}
     - time: 0.5
-      value: {fileID: 21300000, guid: 7c09c4fa1b9f2cf4dbe3204b1a312be7, type: 3}
+      value: {fileID: 21300000, guid: 67a2034c2d7fa9247baf31a37ff38fd3, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -47,8 +47,8 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 76ac2c7f192ac194b8dd6426647a749d, type: 3}
-    - {fileID: 21300000, guid: 7c09c4fa1b9f2cf4dbe3204b1a312be7, type: 3}
+    - {fileID: 21300000, guid: 79a496be72237b44cb5141d7cbc67045, type: 3}
+    - {fileID: 21300000, guid: 67a2034c2d7fa9247baf31a37ff38fd3, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

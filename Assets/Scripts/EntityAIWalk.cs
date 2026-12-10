@@ -3,6 +3,14 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class EntityAIWalk : MonoBehaviour
 {
+    public enum WalkAnimationMode
+    {
+        BothDirectionsWithFlip, 
+        PositiveXOnly,          
+        NegativeXOnly,          
+        SeparateLeftRightClips  
+    }
+
     [Header("Pohyb a èasy")]
     [SerializeField] private float walkSpeed = 1.5f;
     [SerializeField] private float minWalkTime = 1.0f;
@@ -22,7 +30,9 @@ public class EntityAIWalk : MonoBehaviour
     [Header("Vzhled a animátor")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Animator animator;
+    [SerializeField] private WalkAnimationMode walkAnimationMode = WalkAnimationMode.BothDirectionsWithFlip;
     [SerializeField] private string speedParamName = "Speed";
+    [SerializeField] private string moveXParamName = "MoveX";
 
     private Rigidbody2D rb;
     private float startX;
@@ -30,6 +40,7 @@ public class EntityAIWalk : MonoBehaviour
     private bool isWalking = false;
     private float stateTimer = 0f;
     private bool hasSpeedParam = false;
+    private bool hasMoveXParam = false;
 
     private void Awake()
     {
@@ -47,19 +58,32 @@ public class EntityAIWalk : MonoBehaviour
             animator = GetComponentInChildren<Animator>();
         }
 
-        if (animator != null && !string.IsNullOrEmpty(speedParamName))
+        CacheAnimatorParameters();
+        ChooseNextState(initialRandom: true);
+    }
+
+    private void CacheAnimatorParameters()
+    {
+        hasSpeedParam = false;
+        hasMoveXParam = false;
+
+        if (animator == null)
         {
-            foreach (AnimatorControllerParameter param in animator.parameters)
-            {
-                if (param.name == speedParamName)
-                {
-                    hasSpeedParam = true;
-                    break;
-                }
-            }
+            return;
         }
 
-        ChooseNextState(initialRandom: true);
+        foreach (AnimatorControllerParameter param in animator.parameters)
+        {
+            if (!string.IsNullOrEmpty(speedParamName) && param.name == speedParamName)
+            {
+                hasSpeedParam = true;
+            }
+
+            if (!string.IsNullOrEmpty(moveXParamName) && param.name == moveXParamName)
+            {
+                hasMoveXParam = true;
+            }
+        }
     }
 
     private void Update()
@@ -98,11 +122,7 @@ public class EntityAIWalk : MonoBehaviour
             UpdateFacing();
         }
 
-        if (hasSpeedParam)
-        {
-            float currentSpeed = isWalking ? Mathf.Abs(rb.linearVelocity.x) : 0f;
-            animator.SetFloat(speedParamName, currentSpeed);
-        }
+        UpdateAnimator();
     }
 
     private void FixedUpdate()
@@ -132,9 +152,57 @@ public class EntityAIWalk : MonoBehaviour
 
     private void UpdateFacing()
     {
-        if (spriteRenderer != null)
+        if (spriteRenderer == null)
         {
-            spriteRenderer.flipX = direction < 0;
+            return;
+        }
+
+        if (walkAnimationMode == WalkAnimationMode.SeparateLeftRightClips)
+        {
+            spriteRenderer.flipX = false;
+            return;
+        }
+
+        spriteRenderer.flipX = direction < 0;
+    }
+
+    private void UpdateAnimator()
+    {
+        if (animator == null)
+        {
+            return;
+        }
+
+        bool movingRight = isWalking && direction > 0;
+        bool movingLeft = isWalking && direction < 0;
+
+        bool playWalkAnim = false;
+        switch (walkAnimationMode)
+        {
+            case WalkAnimationMode.BothDirectionsWithFlip:
+            case WalkAnimationMode.SeparateLeftRightClips:
+                playWalkAnim = isWalking;
+                break;
+
+            case WalkAnimationMode.PositiveXOnly:
+                playWalkAnim = movingRight;
+                break;
+
+            case WalkAnimationMode.NegativeXOnly:
+                playWalkAnim = movingLeft;
+                break;
+        }
+
+        if (hasSpeedParam)
+        {
+            float animSpeed = playWalkAnim ? Mathf.Max(Mathf.Abs(rb.linearVelocity.x), walkSpeed * 0.1f) : 0f;
+            animator.SetFloat(speedParamName, animSpeed);
+        }
+
+        if (hasMoveXParam)
+        {
+            float moveXValue = isWalking ? direction : 0f;
+            animator.SetFloat(moveXParamName, moveXValue);
         }
     }
 
