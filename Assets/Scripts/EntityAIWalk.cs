@@ -150,6 +150,8 @@ public class EntityAIWalk : MonoBehaviour
         }
     }
 
+    [SerializeField] private bool spriteFacesLeft = false;
+
     private void UpdateFacing()
     {
         if (spriteRenderer == null)
@@ -163,7 +165,13 @@ public class EntityAIWalk : MonoBehaviour
             return;
         }
 
-        spriteRenderer.flipX = direction < 0;
+        bool faceLeft = direction < 0;
+        if (spriteFacesLeft)
+        {
+            faceLeft = !faceLeft;
+        }
+
+        spriteRenderer.flipX = faceLeft;
     }
 
     private void UpdateAnimator()
