@@ -5,10 +5,10 @@ public class PlayerMovement2D : MonoBehaviour
 {
     public enum WalkAnimationMode
     {
-        BothDirectionsWithFlip, 
-        PositiveXOnly,          
-        NegativeXOnly,          
-        SeparateLeftRightClips  
+        BothDirectionsWithFlip,
+        PositiveXOnly,
+        NegativeXOnly,
+        SeparateLeftRightClips
     }
 
     [Header("Rychlost a smìr")]
@@ -22,9 +22,16 @@ public class PlayerMovement2D : MonoBehaviour
     [SerializeField] private float groundCheckRadius = 0.2f;
     [SerializeField] private LayerMask groundLayer;
 
-    [Header("Otáèení postavy")]
+    [Header("Otáèení postavy a pøedmìtù v ruce")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private bool flipSprite = true;
+    [SerializeField] private Transform handAnchor;
+    [SerializeField] private Transform effectAnchor;
+
+    private float handBaseScaleX = 1f;
+    private float effectBaseScaleX = 1f;
+    private float handBasePosX = 0f;
+    private float effectBasePosX = 0f;
 
     [Header("Animátor")]
     [SerializeField] private Animator animator;
@@ -52,6 +59,20 @@ public class PlayerMovement2D : MonoBehaviour
         if (animator == null)
         {
             animator = GetComponentInChildren<Animator>();
+        }
+
+        if (handAnchor != null)
+        {
+            handBaseScaleX = Mathf.Abs(handAnchor.localScale.x);
+            if (handBaseScaleX < 0.0001f) handBaseScaleX = 1f;
+            handBasePosX = Mathf.Abs(handAnchor.localPosition.x);
+        }
+
+        if (effectAnchor != null)
+        {
+            effectBaseScaleX = Mathf.Abs(effectAnchor.localScale.x);
+            if (effectBaseScaleX < 0.0001f) effectBaseScaleX = 1f;
+            effectBasePosX = Mathf.Abs(effectAnchor.localPosition.x);
         }
 
         CacheAnimatorParameters();
@@ -129,20 +150,40 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void UpdateFacing(float moveX)
     {
-        if (spriteRenderer == null)
+        if (Mathf.Abs(moveX) <= 0.01f)
         {
             return;
         }
 
-        if (walkAnimationMode == WalkAnimationMode.SeparateLeftRightClips)
+        bool faceLeft = moveX < 0f;
+
+        if (flipSprite && spriteRenderer != null && walkAnimationMode != WalkAnimationMode.SeparateLeftRightClips)
         {
-            spriteRenderer.flipX = false;
-            return;
+            spriteRenderer.flipX = faceLeft;
         }
 
-        if (flipSprite && Mathf.Abs(moveX) > 0.01f)
+        float signX = faceLeft ? -1f : 1f;
+
+        if (handAnchor != null)
         {
-            spriteRenderer.flipX = moveX < 0f;
+            Vector3 p = handAnchor.localPosition;
+            p.x = handBasePosX * signX;
+            handAnchor.localPosition = p;
+
+            Vector3 s = handAnchor.localScale;
+            s.x = handBaseScaleX * signX;
+            handAnchor.localScale = s;
+        }
+
+        if (effectAnchor != null)
+        {
+            Vector3 p = effectAnchor.localPosition;
+            p.x = effectBasePosX * signX;
+            effectAnchor.localPosition = p;
+
+            Vector3 s = effectAnchor.localScale;
+            s.x = effectBaseScaleX * signX;
+            effectAnchor.localScale = s;
         }
     }
 

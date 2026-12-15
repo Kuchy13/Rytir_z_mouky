@@ -5,10 +5,10 @@ public class EntityAIWalk : MonoBehaviour
 {
     public enum WalkAnimationMode
     {
-        BothDirectionsWithFlip, 
-        PositiveXOnly,          
-        NegativeXOnly,          
-        SeparateLeftRightClips  
+        BothDirectionsWithFlip,
+        PositiveXOnly,
+        NegativeXOnly,
+        SeparateLeftRightClips
     }
 
     [Header("Pohyb a èasy")]
@@ -33,6 +33,12 @@ public class EntityAIWalk : MonoBehaviour
     [SerializeField] private WalkAnimationMode walkAnimationMode = WalkAnimationMode.BothDirectionsWithFlip;
     [SerializeField] private string speedParamName = "Speed";
     [SerializeField] private string moveXParamName = "MoveX";
+    [SerializeField] private bool flipSprite = true;
+    [SerializeField] private bool spriteFacesLeft = false;
+
+    [Header("Kotvy pøedmìtù a efektù (volitelné)")]
+    [SerializeField] private Transform handAnchor;
+    [SerializeField] private Transform effectAnchor;
 
     private Rigidbody2D rb;
     private float startX;
@@ -41,6 +47,11 @@ public class EntityAIWalk : MonoBehaviour
     private float stateTimer = 0f;
     private bool hasSpeedParam = false;
     private bool hasMoveXParam = false;
+
+    private float handBaseScaleX = 1f;
+    private float effectBaseScaleX = 1f;
+    private float handBasePosX = 0f;
+    private float effectBasePosX = 0f;
 
     private void Awake()
     {
@@ -56,6 +67,20 @@ public class EntityAIWalk : MonoBehaviour
         if (animator == null)
         {
             animator = GetComponentInChildren<Animator>();
+        }
+
+        if (handAnchor != null)
+        {
+            handBaseScaleX = Mathf.Abs(handAnchor.localScale.x);
+            if (handBaseScaleX < 0.0001f) handBaseScaleX = 1f;
+            handBasePosX = Mathf.Abs(handAnchor.localPosition.x);
+        }
+
+        if (effectAnchor != null)
+        {
+            effectBaseScaleX = Mathf.Abs(effectAnchor.localScale.x);
+            if (effectBaseScaleX < 0.0001f) effectBaseScaleX = 1f;
+            effectBasePosX = Mathf.Abs(effectAnchor.localPosition.x);
         }
 
         CacheAnimatorParameters();
@@ -150,28 +175,48 @@ public class EntityAIWalk : MonoBehaviour
         }
     }
 
-    [SerializeField] private bool spriteFacesLeft = false;
-
     private void UpdateFacing()
     {
-        if (spriteRenderer == null)
+        bool movingLeft = direction < 0;
+        bool faceLeft = spriteFacesLeft ? !movingLeft : movingLeft;
+
+        if (flipSprite && spriteRenderer != null && walkAnimationMode != WalkAnimationMode.SeparateLeftRightClips)
         {
-            return;
+            spriteRenderer.flipX = faceLeft;
         }
 
-        if (walkAnimationMode == WalkAnimationMode.SeparateLeftRightClips)
+        float signX = movingLeft ? -1f : 1f;
+        float yawY = movingLeft ? 180f : 0f;
+
+        if (handAnchor != null)
         {
-            spriteRenderer.flipX = false;
-            return;
+            Vector3 s = handAnchor.localScale;
+            s.x = handBaseScaleX;
+            handAnchor.localScale = s;
+
+            Vector3 p = handAnchor.localPosition;
+            p.x = handBasePosX * signX;
+            handAnchor.localPosition = p;
+
+            Vector3 e = handAnchor.localEulerAngles;
+            e.y = yawY;
+            handAnchor.localEulerAngles = e;
         }
 
-        bool faceLeft = direction < 0;
-        if (spriteFacesLeft)
+        if (effectAnchor != null)
         {
-            faceLeft = !faceLeft;
-        }
+            Vector3 s = effectAnchor.localScale;
+            s.x = effectBaseScaleX;
+            effectAnchor.localScale = s;
 
-        spriteRenderer.flipX = faceLeft;
+            Vector3 p = effectAnchor.localPosition;
+            p.x = effectBasePosX * signX;
+            effectAnchor.localPosition = p;
+
+            Vector3 e = effectAnchor.localEulerAngles;
+            e.y = yawY;
+            effectAnchor.localEulerAngles = e;
+        }
     }
 
     private void UpdateAnimator()

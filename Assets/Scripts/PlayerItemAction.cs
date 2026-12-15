@@ -5,18 +5,18 @@ public class PlayerItemAction : MonoBehaviour
     public enum HandItemType
     {
         None,
-        Sword,    // Meè -> útok
-        Pickaxe,  // Krumpáè -> tìžba
-        HealItem  // Léèení
+        Sword,    
+        Pickaxe, 
+        HealItem  
     }
 
     [System.Serializable]
     public struct HandItemVisual
     {
         public HandItemType itemType;
-        public GameObject visualObject; // Zástupný objekt v ruce (napø. meè, krumpáè, lahvièka)
-        public string animatorTrigger;  // Název Triggeru v Animatoru (napø. "Attack", "Mine", "Heal")
-        public float cooldown;          // Pauza mezi použitími (v sekundách)
+        public GameObject visualObject; 
+        public string animatorTrigger;  
+        public float cooldown;          
     }
 
     [Header("Co má hráè aktuálnì v ruce")]
@@ -45,13 +45,11 @@ public class PlayerItemAction : MonoBehaviour
 
     private void Update()
     {
-        // Levé tlaèítko myši (0 = levé, 1 = pravé)
         if (Input.GetMouseButtonDown(0))
         {
             TryUseCurrentItem();
         }
 
-        // Volitelné rychlé pøepínání v ruce klávesami 1, 2, 3 pro testování
         if (Input.GetKeyDown(KeyCode.Alpha1)) SetHandItem(HandItemType.Sword);
         if (Input.GetKeyDown(KeyCode.Alpha2)) SetHandItem(HandItemType.Pickaxe);
         if (Input.GetKeyDown(KeyCode.Alpha3)) SetHandItem(HandItemType.HealItem);
@@ -84,17 +82,13 @@ public class PlayerItemAction : MonoBehaviour
             animator.SetTrigger(activeItem.animatorTrigger);
         }
 
-        // Sem si mùžete pozdìji doplnit samotný efekt zásahu / tìžby / vyléèení
         switch (currentItem)
         {
             case HandItemType.Sword:
-                // napø. poškození nepøítele pøed hráèem
                 break;
             case HandItemType.Pickaxe:
-                // napø. tìžba rudy/kamene pøed hráèem
                 break;
             case HandItemType.HealItem:
-                // napø. pøidání životù hráèi
                 break;
         }
     }
